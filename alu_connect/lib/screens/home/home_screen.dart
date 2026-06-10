@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../communities/communities_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -88,7 +89,13 @@ class HomeScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _quickAction(Icons.event, 'Events'),
-                  _quickAction(Icons.group, 'Communities'),
+                  _quickAction(Icons.group, 'Communities', onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const CommunitiesScreen()),
+                    );
+                  }),
                   _quickAction(Icons.chat_bubble_outline, 'Chats'),
                   _quickAction(Icons.person_add_outlined, 'Connect'),
                 ],
@@ -100,23 +107,26 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _quickAction(IconData icon, String label) {
-    return Column(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(14),
+  Widget _quickAction(IconData icon, String label, {VoidCallback? onTap}) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: AppTheme.surface,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: AppTheme.primary, size: 24),
           ),
-          child: Icon(icon, color: AppTheme.primary, size: 24),
-        ),
-        const SizedBox(height: 6),
-        Text(label,
-            style:
-                const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
-      ],
+          const SizedBox(height: 6),
+          Text(label,
+              style:
+                  const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+        ],
+      ),
     );
   }
 }

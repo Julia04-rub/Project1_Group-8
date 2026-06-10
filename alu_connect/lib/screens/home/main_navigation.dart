@@ -3,6 +3,7 @@ import '../../theme/app_theme.dart';
 import '../auth/login_screen.dart';
 import 'home_screen.dart';
 import '../profile/profile_screen.dart';
+import '../communities/create_post_screen.dart';
 
 class MainNavigation extends StatefulWidget {
   const MainNavigation({super.key});
@@ -34,7 +35,18 @@ class _MainNavigationState extends State<MainNavigation> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (i) => setState(() => _currentIndex = i),
+          onTap: (i) {
+            // center + button opens create post as a new screen, not a tab
+            if (i == 2) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const CreatePostScreen()),
+              );
+              return;
+            }
+            setState(() => _currentIndex = i);
+          },
           backgroundColor: Colors.transparent,
           elevation: 0,
           type: BottomNavigationBarType.fixed,
