@@ -134,14 +134,21 @@ class _CommunitiesScreenState extends State<CommunitiesScreen>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'Communities',
-            style: TextStyle(
-              color: AppTheme.textLight,
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
+          GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: const Icon(Icons.arrow_back_ios_new,
+                color: AppTheme.textLight, size: 18),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Text(
+              'Communities',
+              style: TextStyle(
+                color: AppTheme.textLight,
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           GestureDetector(
