@@ -3,6 +3,9 @@ import '../../data/mock_data.dart';
 import '../../models/opportunity.dart';
 import '../../widgets/opportunity_card.dart';
 import '../explore/explore_screen.dart';
+import '../communities/communities_screen.dart';
+import '../communities/create_post_screen.dart';
+import '../profile/profile_screen.dart';
 import 'event_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -46,9 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
             _buildHeader(),
             _buildCategoryTabs(),
             Expanded(
-              child: _selectedIndex == 0
-                  ? _buildFeedTab()
-                  : const ExploreScreen(),
+              child: _selectedIndex == 1
+                  ? const ExploreScreen()
+                  : _buildFeedTab(),
             ),
           ],
         ),
@@ -142,6 +145,8 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListView(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       children: [
+        // communities shortcut card
+        _buildCommunitiesCard(),
         if (_featured.isNotEmpty && _selectedCategory == 'All') ...[
           _buildSectionTitle('Closing Soon'),
           ..._featured.map((o) => OpportunityCard(
@@ -179,6 +184,52 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // quick access to communities from the feed
+  Widget _buildCommunitiesCard() {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CommunitiesScreen()),
+      ),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A2E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: const Color(0xFFFFC107).withOpacity(0.3)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFC107).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.group_outlined,
+                  color: Color(0xFFFFC107), size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Browse Communities & Clubs',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500),
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios,
+                color: Color(0xFFFFC107), size: 14),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
@@ -204,22 +255,64 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: BottomNavigationBar(
         currentIndex: _selectedIndex,
-        onTap: (i) => setState(() => _selectedIndex = i),
+        onTap: (i) {
+          if (i == 2) {
+            // + button opens create post screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+            );
+            return;
+          }
+          if (i == 4) {
+            // profile opens as its own screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            );
+            return;
+          }
+          setState(() => _selectedIndex = i);
+        },
         backgroundColor: Colors.transparent,
         elevation: 0,
         selectedItemColor: const Color(0xFFFFC107),
         unselectedItemColor: Colors.grey[600],
         type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
             activeIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.explore_outlined),
             activeIcon: Icon(Icons.explore),
             label: 'Explore',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFC107),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.add, color: Colors.black, size: 26),
+            ),
+            label: '',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            activeIcon: Icon(Icons.chat_bubble),
+            label: 'Chats',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Profile',
           ),
         ],
       ),
