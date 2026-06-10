@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/opportunity.dart';
+import '../communities/club_model.dart';
 
 class EventDetailScreen extends StatefulWidget {
   final Opportunity opportunity;
@@ -39,6 +40,32 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       widget.opportunity.isRsvped = _isRsvped;
       widget.opportunity.rsvpCount = _rsvpCount;
     });
+
+    final o = widget.opportunity;
+    if (_isRsvped) {
+      // add to the shared RSVP store so MyRsvpsScreen picks it up
+      rsvpStore.add(RsvpItem(
+        eventName: o.title,
+        clubName: o.organizer,
+        date: _formatDate(o.date),
+        location: o.location,
+        icon: _categoryIcon(o.category),
+        status: RsvpStatus.going,
+      ));
+    } else {
+      // remove by title when user cancels
+      rsvpStore.removeWhere((r) => r.eventName == o.title);
+    }
+  }
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Hackathon':  return Icons.computer_outlined;
+      case 'Workshop':   return Icons.school_outlined;
+      case 'Internship': return Icons.work_outlined;
+      case 'Leadership': return Icons.record_voice_over_outlined;
+      default:           return Icons.event_outlined;
+    }
   }
 
   String _formatDate(DateTime date) {

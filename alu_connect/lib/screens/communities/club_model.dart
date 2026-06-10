@@ -38,6 +38,9 @@ class ClubPost {
 // in-memory store for posts created during the session, keyed by club name
 final Map<String, List<ClubPost>> clubPostsStore = {};
 
+// shared RSVP list — MyRsvpsScreen reads this, EventDetailScreen writes to it
+final List<RsvpItem> rsvpStore = [];
+
 enum RsvpStatus { going, interested }
 
 class RsvpItem {

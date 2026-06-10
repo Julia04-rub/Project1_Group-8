@@ -13,54 +13,47 @@ class _MyRsvpsScreenState extends State<MyRsvpsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // mock RSVP data
-  final List<RsvpItem> _rsvps = [
-    RsvpItem(
-      eventName: 'Tech Hackathon 2026',
-      clubName: 'ALU Tech Club',
-      date: 'Fri, June 14  ·  9:00 AM',
-      location: 'Innovation Hub, Kigali',
-      icon: Icons.computer_outlined,
-      status: RsvpStatus.going,
-    ),
-    RsvpItem(
-      eventName: 'Debate Championship',
-      clubName: 'Debate Society',
-      date: 'Sat, June 15  ·  2:00 PM',
-      location: 'ALU Auditorium',
-      icon: Icons.record_voice_over_outlined,
-      status: RsvpStatus.going,
-    ),
-    RsvpItem(
-      eventName: 'Startup Pitch Night',
-      clubName: 'Entrepreneurship Hub',
-      date: 'Mon, June 17  ·  6:00 PM',
-      location: 'Main Hall',
-      icon: Icons.rocket_launch_outlined,
-      status: RsvpStatus.interested,
-    ),
-    RsvpItem(
-      eventName: 'Campus Clean-Up Drive',
-      clubName: 'Environment Club',
-      date: 'Sat, June 21  ·  8:00 AM',
-      location: 'ALU Grounds',
-      icon: Icons.eco_outlined,
-      status: RsvpStatus.interested,
-    ),
-    RsvpItem(
-      eventName: 'Art Exhibition Night',
-      clubName: 'ALU Arts & Culture',
-      date: 'Wed, June 18  ·  5:00 PM',
-      location: 'Student Center',
-      icon: Icons.palette_outlined,
-      status: RsvpStatus.interested,
-    ),
-  ];
-
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    // seed with mock data only if store is empty (first open)
+    if (rsvpStore.isEmpty) {
+      rsvpStore.addAll([
+        RsvpItem(
+          eventName: 'Tech Hackathon 2026',
+          clubName: 'ALU Tech Club',
+          date: 'Fri, June 14  ·  9:00 AM',
+          location: 'Innovation Hub, Kigali',
+          icon: Icons.computer_outlined,
+          status: RsvpStatus.going,
+        ),
+        RsvpItem(
+          eventName: 'Debate Championship',
+          clubName: 'Debate Society',
+          date: 'Sat, June 15  ·  2:00 PM',
+          location: 'ALU Auditorium',
+          icon: Icons.record_voice_over_outlined,
+          status: RsvpStatus.going,
+        ),
+        RsvpItem(
+          eventName: 'Startup Pitch Night',
+          clubName: 'Entrepreneurship Hub',
+          date: 'Mon, June 17  ·  6:00 PM',
+          location: 'Main Hall',
+          icon: Icons.rocket_launch_outlined,
+          status: RsvpStatus.interested,
+        ),
+        RsvpItem(
+          eventName: 'Campus Clean-Up Drive',
+          clubName: 'Environment Club',
+          date: 'Sat, June 21  ·  8:00 AM',
+          location: 'ALU Grounds',
+          icon: Icons.eco_outlined,
+          status: RsvpStatus.interested,
+        ),
+      ]);
+    }
   }
 
   @override
@@ -70,14 +63,14 @@ class _MyRsvpsScreenState extends State<MyRsvpsScreen>
   }
 
   List<RsvpItem> get _goingList =>
-      _rsvps.where((r) => r.status == RsvpStatus.going).toList();
+      rsvpStore.where((r) => r.status == RsvpStatus.going).toList();
 
   List<RsvpItem> get _interestedList =>
-      _rsvps.where((r) => r.status == RsvpStatus.interested).toList();
+      rsvpStore.where((r) => r.status == RsvpStatus.interested).toList();
 
   void _cancelRsvp(RsvpItem item) {
     setState(() {
-      _rsvps.remove(item);
+      rsvpStore.remove(item);
     });
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
