@@ -21,6 +21,23 @@ class Club {
   });
 }
 
+class ClubPost {
+  final String author;
+  final String content;
+  final String timeAgo;
+  final bool isEvent;
+
+  ClubPost({
+    required this.author,
+    required this.content,
+    required this.timeAgo,
+    this.isEvent = false,
+  });
+}
+
+// in-memory store for posts created during the session, keyed by club name
+final Map<String, List<ClubPost>> clubPostsStore = {};
+
 enum RsvpStatus { going, interested }
 
 class RsvpItem {

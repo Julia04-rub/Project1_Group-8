@@ -1,21 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import 'club_model.dart';
-
-// a post inside a club's feed
-class ClubPost {
-  final String author;
-  final String content;
-  final String timeAgo;
-  final bool isEvent;
-
-  ClubPost({
-    required this.author,
-    required this.content,
-    required this.timeAgo,
-    this.isEvent = false,
-  });
-}
+import 'create_post_screen.dart';
 
 class ClubDetailScreen extends StatefulWidget {
   final Club club;
@@ -32,8 +18,8 @@ class ClubDetailScreen extends StatefulWidget {
 }
 
 class _ClubDetailScreenState extends State<ClubDetailScreen> {
-  // sample posts for each club - in a real app these would come from the backend
-  final List<ClubPost> _posts = [
+  // sample posts - in a real app these come from the backend
+  final List<ClubPost> _mockPosts = [
     ClubPost(
       author: 'Amara N.',
       content:
@@ -61,8 +47,26 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     ),
   ];
 
+  // user-created posts for this club from the shared store
+  List<ClubPost> get _userPosts =>
+      clubPostsStore[widget.club.name] ?? [];
+
+  // all posts combined: newest user posts first, then mock ones
+  List<ClubPost> get _allPosts => [..._userPosts, ..._mockPosts];
+
   void _handleJoinLeave() {
     widget.onToggleJoin();
+    setState(() {});
+  }
+
+  void _openCreatePost() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CreatePostScreen(preSelectedClub: widget.club),
+      ),
+    );
+    // refresh so any new posts from the store show up
     setState(() {});
   }
 
@@ -90,8 +94,21 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
+      // FAB only shows if the user has joined — members/leaders can post
+      floatingActionButton: club.isJoined
+          ? FloatingActionButton.extended(
+              onPressed: _openCreatePost,
+              backgroundColor: AppTheme.primary,
+              foregroundColor: Colors.black,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text(
+                'New Post',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+            )
+          : null,
       body: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 80),
         children: [
           _buildClubHeader(club),
           const SizedBox(height: 20),
@@ -144,6 +161,24 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                   ],
                 ),
               ),
+              // show a "Member" badge if joined
+              if (club.isJoined)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Member',
+                    style: TextStyle(
+                      color: AppTheme.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 14),
@@ -153,9 +188,9 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                 color: AppTheme.textMuted, fontSize: 13, height: 1.5),
           ),
           const SizedBox(height: 12),
-          // category tag
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
               color: AppTheme.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(20),
@@ -203,16 +238,25 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Recent Posts',
-          style: TextStyle(
-            color: AppTheme.textLight,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
+        Row(
+          children: [
+            const Text(
+              'Posts',
+              style: TextStyle(
+                color: AppTheme.textLight,
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${_allPosts.length}',
+              style: const TextStyle(color: AppTheme.textMuted, fontSize: 14),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        ..._posts.map((p) => _buildPostCard(p)),
+        ..._allPosts.map((p) => _buildPostCard(p)),
       ],
     );
   }

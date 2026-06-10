@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import 'club_model.dart';
 
 class CreatePostScreen extends StatefulWidget {
-  const CreatePostScreen({super.key});
+  // when opened from club detail, the club is already known
+  final Club? preSelectedClub;
+
+  const CreatePostScreen({super.key, this.preSelectedClub});
 
   @override
   State<CreatePostScreen> createState() => _CreatePostScreenState();
@@ -34,6 +38,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    // pre-fill club if coming from a specific club's page
+    if (widget.preSelectedClub != null) {
+      _selectedClub = widget.preSelectedClub!.name;
+    }
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     _contentController.dispose();
@@ -57,10 +70,23 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     if (!_validateForm()) return;
     setState(() => _isPosting = true);
 
-    // short delay to feel like it's saving
-    await Future.delayed(const Duration(milliseconds: 900));
+    await Future.delayed(const Duration(milliseconds: 800));
 
     if (!mounted) return;
+
+    // save the new post to the shared store so club detail can show it
+    final clubName = _selectedClub ?? 'General';
+    clubPostsStore[clubName] ??= [];
+    clubPostsStore[clubName]!.insert(
+      0,
+      ClubPost(
+        author: 'You',
+        content: _contentController.text.trim(),
+        timeAgo: 'Just now',
+        isEvent: _selectedType == 'Event',
+      ),
+    );
+
     setState(() => _isPosting = false);
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -78,6 +104,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool clubLocked = widget.preSelectedClub != null;
+
     return Scaffold(
       backgroundColor: AppTheme.background,
       appBar: AppBar(
@@ -132,12 +160,16 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           children: [
             _buildLabel('Post to'),
             const SizedBox(height: 8),
-            _buildDropdown(
-              hint: 'Select a club',
-              value: _selectedClub,
-              items: _clubs,
-              onChanged: (val) => setState(() => _selectedClub = val),
-            ),
+            // if club is locked (came from club detail), show it as a read-only chip
+            clubLocked
+                ? _buildLockedClub(widget.preSelectedClub!.name)
+                : _buildDropdown(
+                    hint: 'Select a club',
+                    value: _selectedClub,
+                    items: _clubs,
+                    onChanged: (val) =>
+                        setState(() => _selectedClub = val),
+                  ),
             const SizedBox(height: 16),
             _buildLabel('Post type'),
             const SizedBox(height: 8),
@@ -172,6 +204,31 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
             _buildTagChips(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildLockedClub(String clubName) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.08)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.group_outlined,
+              color: AppTheme.primary, size: 18),
+          const SizedBox(width: 10),
+          Text(
+            clubName,
+            style: const TextStyle(color: AppTheme.textLight, fontSize: 14),
+          ),
+          const Spacer(),
+          const Icon(Icons.lock_outline,
+              color: AppTheme.textMuted, size: 16),
+        ],
       ),
     );
   }
