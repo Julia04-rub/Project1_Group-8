@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/opportunity.dart';
+import '../screens/communities/club_model.dart';
 
 class OpportunityCard extends StatefulWidget {
   final Opportunity opportunity;
@@ -33,6 +34,30 @@ class _OpportunityCardState extends State<OpportunityCard> {
       widget.opportunity.isRsvped = _isRsvped;
       widget.opportunity.rsvpCount = _rsvpCount;
     });
+
+    final o = widget.opportunity;
+    if (_isRsvped) {
+      rsvpStore.add(RsvpItem(
+        eventName: o.title,
+        clubName: o.organizer,
+        date: _formatDate(o.date),
+        location: o.location,
+        icon: _categoryIcon(o.category),
+        status: RsvpStatus.going,
+      ));
+    } else {
+      rsvpStore.removeWhere((r) => r.eventName == o.title);
+    }
+  }
+
+  IconData _categoryIcon(String category) {
+    switch (category) {
+      case 'Hackathon':  return Icons.computer_outlined;
+      case 'Workshop':   return Icons.school_outlined;
+      case 'Internship': return Icons.work_outlined;
+      case 'Leadership': return Icons.record_voice_over_outlined;
+      default:           return Icons.event_outlined;
+    }
   }
 
   Color _categoryColor(String category) {
