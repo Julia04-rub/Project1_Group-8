@@ -1,132 +1,328 @@
 import 'package:flutter/material.dart';
-import '../../theme/app_theme.dart';
+import '../../data/mock_data.dart';
+import '../../models/opportunity.dart';
+import '../../widgets/opportunity_card.dart';
+import '../explore/explore_screen.dart';
 import '../communities/communities_screen.dart';
+import '../communities/create_post_screen.dart';
+import '../profile/profile_screen.dart';
+import 'event_detail_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  final List<String> _categories = [
+    'All', 'Hackathon', 'Workshop', 'Internship', 'Leadership', 'Event'
+  ];
+
+  String _selectedCategory = 'All';
+
+  List<Opportunity> get _featured {
+    return mockOpportunities.where((o) {
+      final hours = o.date.difference(DateTime.now()).inHours;
+      return hours > 0 && hours <= 48;
+    }).toList();
+  }
+
+  List<Opportunity> get _filtered {
+    if (_selectedCategory == 'All') return mockOpportunities;
+    return mockOpportunities
+        .where((o) => o.category == _selectedCategory)
+        .toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: const Color(0xFF0F0F1A),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            _buildCategoryTabs(),
+            Expanded(
+              child: _selectedIndex == 1
+                  ? const ExploreScreen()
+                  : _buildFeedTab(),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+      child: Row(
+        children: [
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 20),
-
-              // Top row
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
-                      Text('Good morning 👋',
-                          style: TextStyle(
-                              color: AppTheme.textMuted, fontSize: 14)),
-                      SizedBox(height: 2),
-                      Text('Welcome back',
-                          style: TextStyle(
-                              color: AppTheme.textLight,
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                  CircleAvatar(
-                    radius: 22,
-                    backgroundColor: AppTheme.primary,
-                    child: const Text('AL',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black,
-                            fontSize: 14)),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // Banner card
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFFC107), Color(0xFFFF8F00)],
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Welcome to ALU Connect',
-                        style: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16)),
-                    SizedBox(height: 6),
-                    Text(
-                        'Connect with students, join communities,\nand explore events on campus.',
-                        style:
-                            TextStyle(color: Colors.black87, fontSize: 13)),
-                  ],
+              const Text(
+                'ALU Connect',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
-
-              const SizedBox(height: 24),
-
-              // Quick actions
-              const Text('Quick Actions',
-                  style: TextStyle(
-                      color: AppTheme.textLight,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  _quickAction(Icons.event, 'Events'),
-                  _quickAction(Icons.group, 'Communities', onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const CommunitiesScreen()),
-                    );
-                  }),
-                  _quickAction(Icons.chat_bubble_outline, 'Chats'),
-                  _quickAction(Icons.person_add_outlined, 'Connect'),
-                ],
+              Text(
+                'Discover what\'s happening',
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.grey[500],
+                ),
               ),
             ],
           ),
+          const Spacer(),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFC107).withOpacity(0.15),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: Color(0xFFFFC107),
+              size: 22,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCategoryTabs() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        scrollDirection: Axis.horizontal,
+        itemCount: _categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final cat = _categories[index];
+          final selected = cat == _selectedCategory;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedCategory = cat),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected
+                    ? const Color(0xFFFFC107)
+                    : Colors.white.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                cat,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: selected ? Colors.black : Colors.grey[400],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildFeedTab() {
+    return ListView(
+      padding: const EdgeInsets.only(top: 16, bottom: 24),
+      children: [
+        // communities shortcut card
+        _buildCommunitiesCard(),
+        if (_featured.isNotEmpty && _selectedCategory == 'All') ...[
+          _buildSectionTitle('Closing Soon'),
+          ..._featured.map((o) => OpportunityCard(
+                opportunity: o,
+                onTap: () => _goToDetail(o),
+              )),
+          _buildSectionTitle('All Opportunities'),
+        ],
+        ..._filtered
+            .where((o) {
+              if (_featured.isNotEmpty && _selectedCategory == 'All') {
+                return !_featured.contains(o);
+              }
+              return true;
+            })
+            .map((o) => OpportunityCard(
+                  opportunity: o,
+                  onTap: () => _goToDetail(o),
+                )),
+        if (_filtered.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 60),
+            child: Column(
+              children: [
+                Icon(Icons.search_off, size: 48, color: Colors.grey[700]),
+                const SizedBox(height: 12),
+                Text(
+                  'No $_selectedCategory opportunities yet',
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  // quick access to communities from the feed
+  Widget _buildCommunitiesCard() {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CommunitiesScreen()),
+      ),
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A1A2E),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: const Color(0xFFFFC107).withOpacity(0.3)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFC107).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.group_outlined,
+                  color: Color(0xFFFFC107), size: 20),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text(
+                'Browse Communities & Clubs',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500),
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios,
+                color: Color(0xFFFFC107), size: 14),
+          ],
         ),
       ),
     );
   }
 
-  Widget _quickAction(IconData icon, String label, {VoidCallback? onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: AppTheme.primary, size: 24),
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFFFFC107),
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1A2E),
+        border: Border(
+          top: BorderSide(color: Colors.white.withOpacity(0.08)),
+        ),
+      ),
+      child: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (i) {
+          if (i == 2) {
+            // + button opens create post screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+            );
+            return;
+          }
+          if (i == 4) {
+            // profile opens as its own screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfileScreen()),
+            );
+            return;
+          }
+          setState(() => _selectedIndex = i);
+        },
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        selectedItemColor: const Color(0xFFFFC107),
+        unselectedItemColor: Colors.grey[600],
+        type: BottomNavigationBarType.fixed,
+        selectedFontSize: 11,
+        unselectedFontSize: 11,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
           ),
-          const SizedBox(height: 6),
-          Text(label,
-              style:
-                  const TextStyle(color: AppTheme.textMuted, fontSize: 11)),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.explore_outlined),
+            activeIcon: Icon(Icons.explore),
+            label: 'Explore',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFC107),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.add, color: Colors.black, size: 26),
+            ),
+            label: '',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.chat_bubble_outline),
+            activeIcon: Icon(Icons.chat_bubble),
+            label: 'Chats',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
       ),
+    );
+  }
+
+  void _goToDetail(Opportunity o) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => EventDetailScreen(opportunity: o)),
     );
   }
 }
