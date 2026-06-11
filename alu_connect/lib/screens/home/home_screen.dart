@@ -6,6 +6,7 @@ import '../explore/explore_screen.dart';
 import '../communities/communities_screen.dart';
 import '../communities/create_post_screen.dart';
 import '../profile/profile_screen.dart';
+import '../chats/chats_screen.dart';
 import 'event_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -90,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFC107).withOpacity(0.15),
+              color: const Color(0xFFFFC107).withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -111,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         scrollDirection: Axis.horizontal,
         itemCount: _categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final cat = _categories[index];
           final selected = cat == _selectedCategory;
@@ -123,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 color: selected
                     ? const Color(0xFFFFC107)
-                    : Colors.white.withOpacity(0.05),
+                    : Colors.white.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -198,7 +199,7 @@ class _HomeScreenState extends State<HomeScreen> {
           color: const Color(0xFF1A1A2E),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-              color: const Color(0xFFFFC107).withOpacity(0.3)),
+              color: const Color(0xFFFFC107).withValues(alpha: 0.3)),
         ),
         child: Row(
           children: [
@@ -206,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFC107).withOpacity(0.12),
+                color: const Color(0xFFFFC107).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(Icons.group_outlined,
@@ -250,7 +251,7 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF1A1A2E),
         border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(0.08)),
+          top: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
         ),
       ),
       child: BottomNavigationBar(
@@ -261,6 +262,14 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const CreatePostScreen()),
+            );
+            return;
+          }
+          if (i == 3) {
+            // chats opens as its own screen
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatsScreen()),
             );
             return;
           }
