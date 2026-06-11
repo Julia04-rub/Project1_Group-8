@@ -2,13 +2,11 @@
 
 A Flutter mobile application that helps African Leadership University (ALU) students discover campus opportunities, join clubs, and stay connected with their community.
 
----
 
 ## Overview
 
 ALU Connect is a student engagement platform built for the ALU Kigali campus. It surfaces events, hackathons, workshops, internships, and leadership opportunities in a single feed, and lets students join clubs and RSVP to events — all within a dark-themed, mobile-first interface.
 
----
 
 ## Features
 
@@ -24,7 +22,7 @@ ALU Connect is a student engagement platform built for the ALU Kigali campus. It
 | My RSVPs | All your RSVPs in one place with cancel support |
 | Profile | Student stats (events, communities, connections) and account settings |
 
----
+
 
 ## Project Structure
 
@@ -61,7 +59,7 @@ alu_connect/
             └── profile_screen.dart
 ```
 
----
+
 
 ## Tech Stack
 
@@ -71,7 +69,6 @@ alu_connect/
 - **Data**: In-memory mock data (no backend)
 - **Min SDK**: Flutter `^3.11.5` / Dart `^3.11.5`
 
----
 
 ## Getting Started
 
@@ -94,8 +91,6 @@ flutter run -d ios
 flutter run -d chrome    # Web
 ```
 
----
-
 ## Team — Group 8
 
 | Name | GitHub | Contribution |
@@ -105,14 +100,4 @@ flutter run -d chrome    # Web
 | Tito Sibo | Tito-21 | Communities, Club Detail, Create Post, My RSVPs |
 | Paul Muwanguzi | | Authentication screens, project setup |
 
----
 
-## Screenshots
-
-> Add screenshots here once the UI is finalized.
-
----
-
-## Course
-
-BSE Flutter Group Project — African Leadership University, 2026
